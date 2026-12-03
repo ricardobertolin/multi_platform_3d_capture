@@ -1,0 +1,5 @@
+# Wrist-mounted inspection app; versions used by the source project.
+pyrealsense2==2.58.4.10922
+numpy==2.2.4
+opencv-python==5.0.0.93
+pillow==11.1.0

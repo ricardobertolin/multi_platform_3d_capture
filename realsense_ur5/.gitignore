@@ -1,0 +1,22 @@
+# Environments and local editor settings
+.venv/
+venv/
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+
+# Captures and generated analysis can be very large or contain scene data.
+recording/sessions/
+sysid/resultados/
+recording/aruco_*.pdf
+recording/aruco_*.png
+recording/torque_*.json
+*.bag
+*.db3
+*.db3-shm
+*.db3-wal
+*.mp4
+*.avi
+*.mkv
+*.log
