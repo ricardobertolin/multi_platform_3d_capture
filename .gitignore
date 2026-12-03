@@ -62,3 +62,21 @@ ehthumbs.db
 desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+# ------------------------------------------------------------------ hololens
+# Cada app Unity e o VoiceServer têm o seu próprio .gitignore com as regras
+# completas. Repetidas aqui as que não podem escapar de jeito nenhum: projeto
+# gerado pelo Unity, certificado de assinatura e dados privados do uso.
+hololens/*/[Ll]ibrary/
+hololens/*/[Tt]emp/
+hololens/*/[Bb]uild/
+hololens/*/[Ll]ogs/
+hololens/*/[Uu]ser[Ss]ettings/
+hololens/*/*.csproj
+hololens/*/*.sln
+*.pfx
+*.pfx.meta
+hololens/VoiceServer/scans/
+hololens/VoiceServer/vision_images/
+hololens/VoiceServer/vision_memory.json
+.env

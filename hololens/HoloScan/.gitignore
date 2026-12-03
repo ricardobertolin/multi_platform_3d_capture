@@ -1,0 +1,37 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/AppPackages/
+
+# IDE / generated project files
+.vs/
+.vscode/
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Crash reports
+sysinfo.txt
+crashlytics-build.properties
+
+# Package signing certificate (local test certificate; Unity regenerates one if missing)
+*.pfx
+*.pfx.meta

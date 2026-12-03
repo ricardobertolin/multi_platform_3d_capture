@@ -1,0 +1,10 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Private data created at runtime (never commit)
+vision_memory.json
+vision_images/
+.env
+scans/
