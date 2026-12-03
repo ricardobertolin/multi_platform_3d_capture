@@ -1,0 +1,15 @@
+{
+  "placa": "AI Thinker ESP32-CAM / ESP32 classico / OV2640",
+  "arduino_esp32": "3.3.8",
+  "offset_gravacao_completo": "0x0",
+  "fonte_sha256": "966443eca1a27f9611e15732d538636fb8cbd2f1c0b15c64f3c7f28557d1fb19",
+  "arquivo": "DiagnosticoCAM_completo.bin",
+  "sha256": "29177405c11f81da00db774e875b5d011dc485521cbf025f951629784c469728",
+  "bytes": 1149344,
+  "aplicacao": {
+    "arquivo": "DiagnosticoCAM.bin",
+    "offset": "0x10000",
+    "bytes": 1083808,
+    "sha256": "82e43dcb8403a69d231e39ee9915abb7709f26f769e061267518410ea366572b"
+  }
+}

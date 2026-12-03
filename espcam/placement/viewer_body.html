@@ -1,0 +1,107 @@
+<header class="mast">
+  <h1>LAS8 &mdash; ESP32-CAM coverage</h1>
+  <p class="sub">Eight cameras at one height, one per corner and one at the middle
+    of each wall. Line of sight is computed against the scanned mesh, then graded by
+    how many pixels per metre each camera actually delivers on a 1.2&nbsp;m target
+    plane. Switch configuration to compare lenses against freely placed cameras and
+    against larger counts.</p>
+  <span class="tag">Feasibility study</span>
+</header>
+
+<main>
+  <aside>
+    <section>
+      <h2>Floor covered</h2>
+      <div class="verdict">
+        <div class="big" id="verdictNum">&ndash;</div>
+        <p id="verdictSub"></p>
+        <span class="flag" id="blind"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Configuration</h2>
+      <div id="cfgTabs" role="tablist"></div>
+    </section>
+
+    <section>
+      <h2>Usable area by image quality</h2>
+      <table>
+        <thead>
+          <tr><th>Task</th><th>px/m</th><th>Range</th><th>m&sup2;</th><th>Share</th></tr>
+        </thead>
+        <tbody id="tierRows"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Would more cameras help? <span class="mono"
+        style="text-transform:none;letter-spacing:0">% floor / cameras</span></h2>
+      <div id="curve"></div>
+      <p class="caption">Share of walkable floor with a line of sight, with the
+        placement re-optimised for each count. Returns fade after about ten
+        cameras: what is left are pockets between the machines that take a
+        dedicated camera each.</p>
+    </section>
+
+    <section>
+      <h2>Overlap</h2>
+      <dl id="overlap"></dl>
+    </section>
+
+    <section>
+      <h2>Camera spec</h2>
+      <dl id="specs"></dl>
+    </section>
+
+    <section>
+      <h2>Mount schedule <span class="mono" style="text-transform:none;letter-spacing:0">hover to isolate</span></h2>
+      <table>
+        <thead>
+          <tr><th id="camPos">Position</th><th>X</th><th>Z</th><th>Yaw</th><th>Tilt</th></tr>
+        </thead>
+        <tbody id="camRows"></tbody>
+      </table>
+    </section>
+  </aside>
+
+  <div id="glwrap">
+    <canvas id="gl"></canvas>
+    <p class="hint">drag &middot; orbit<br>shift-drag &middot; pan<br>wheel &middot; zoom</p>
+    <div class="hud">
+      <label><input type="checkbox" data-toggle="cover" checked> Coverage</label>
+      <label><input type="checkbox" data-toggle="frusta" checked> Fields of view</label>
+      <label><input type="checkbox" data-toggle="equip" checked> Equipment</label>
+      <label><input type="checkbox" data-toggle="walls" checked> Walls</label>
+      <label><input type="checkbox" data-toggle="cut"> Cut at 1.1 m</label>
+      <button type="button" id="resetView">Reset</button>
+      <button type="button" id="topView">Plan</button>
+    </div>
+  </div>
+</main>
+
+<footer class="notes">
+  <div class="inner">
+    <p><strong>How the numbers are produced.</strong> The GLB mesh is rasterised into a
+      10&nbsp;cm height map. For every mounting point a 2.5D viewshed is swept over
+      360&deg; using the horizon-angle test, so a bench only blocks the view of the
+      floor behind it if it rises above the sightline from camera to target. Yaw and
+      tilt are then optimised by coordinate descent.</p>
+    <p><strong>Why the corner cameras are not quite in the corners.</strong> Several of
+      the eight ideal points sit inside cabinets or face straight into 3&nbsp;m-tall
+      equipment &mdash; the true south-east corner sees literally no floor. Each camera
+      was therefore allowed to slide up to 4&nbsp;m along its own wall to the spot with
+      the most visible floor; the mount schedule lists where each one ended up. The
+      freely placed configurations drop that restriction entirely and let the optimiser
+      choose any wall position, which is the fair comparison for what the layout
+      costs.</p>
+    <p><strong>Pixel density</strong> follows the DORI bands of EN&nbsp;62676-4, evaluated
+      at slant range on a 1.2&nbsp;m plane:
+      <code>px/m = H / (2&thinsp;d&thinsp;tan(HFOV/2))</code>. The vertical field of view
+      is applied too, which is what creates the blind ring directly under each camera.</p>
+    <p><strong>What it does not model:</strong> motion blur and rolling-shutter smear on
+      the OV2640, lighting and glare, lens distortion at the frame edge, Wi-Fi bandwidth
+      limits on simultaneous streams, or people and trolleys that move and occlude.
+      Treat the figures as an upper bound on what this layout can achieve.</p>
+  </div>
+</footer>

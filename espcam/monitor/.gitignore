@@ -1,0 +1,10 @@
+__pycache__/
+.pio/
+.runtime/
+.venv/
+firmware/build/
+firmware/logs/
+firmware/backups/
+config.json
+capturas/
+relatorios/

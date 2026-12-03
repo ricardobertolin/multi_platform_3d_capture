@@ -1,0 +1,236 @@
+<title>LAS8 - ESP32-CAM coverage study</title>
+<style>
+:root {
+  --ground: #e9ebe6;
+  --surface: #ffffff;
+  --surface-2: #f3f5f0;
+  --ink: #15191f;
+  --ink-2: #49525e;
+  --muted: #7c8591;
+  --rule: #d0d4ca;
+  --rule-strong: #b4b9ad;
+  --accent: #b84f1c;
+  --accent-soft: #f0d9cb;
+  --viewport: #d9dcd4;
+  --viz-equip: #b9bdb2;
+  --viz-wall: #8e9389;
+  --viz-slab: #cfd2c9;
+  --ok: #3f7f52;
+  --warn: #a8761c;
+  --bad: #a83e3a;
+
+  --f-display: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: system-ui, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "Cascadia Mono", Consolas, "SF Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0f1217;
+    --surface: #171b22;
+    --surface-2: #1d222b;
+    --ink: #e7eaef;
+    --ink-2: #a6aeba;
+    --muted: #6e7784;
+    --rule: #2a303a;
+    --rule-strong: #3b434f;
+    --accent: #e3833f;
+    --accent-soft: #3a2a1c;
+    --viewport: #0b0e13;
+    --viz-equip: #5c6370;
+    --viz-wall: #434a56;
+    --viz-slab: #262c36;
+    --ok: #63b47a;
+    --warn: #d2a24a;
+    --bad: #d2615b;
+  }
+}
+:root[data-theme="light"] {
+  --ground: #e9ebe6; --surface: #ffffff; --surface-2: #f3f5f0;
+  --ink: #15191f; --ink-2: #49525e; --muted: #7c8591;
+  --rule: #d0d4ca; --rule-strong: #b4b9ad;
+  --accent: #b84f1c; --accent-soft: #f0d9cb;
+  --viewport: #d9dcd4; --viz-equip: #b9bdb2; --viz-wall: #8e9389; --viz-slab: #cfd2c9;
+  --ok: #3f7f52; --warn: #a8761c; --bad: #a83e3a;
+}
+:root[data-theme="dark"] {
+  --ground: #0f1217; --surface: #171b22; --surface-2: #1d222b;
+  --ink: #e7eaef; --ink-2: #a6aeba; --muted: #6e7784;
+  --rule: #2a303a; --rule-strong: #3b434f;
+  --accent: #e3833f; --accent-soft: #3a2a1c;
+  --viewport: #0b0e13; --viz-equip: #5c6370; --viz-wall: #434a56; --viz-slab: #262c36;
+  --ok: #63b47a; --warn: #d2a24a; --bad: #d2615b;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--ground); color: var(--ink);
+  font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.num, .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- masthead ---------- */
+header.mast {
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+  padding: 18px 24px 14px;
+  display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline;
+}
+.mast h1 {
+  font-family: var(--f-display); font-weight: 600; font-size: 25px;
+  letter-spacing: .035em; text-transform: uppercase; margin: 0;
+  text-wrap: balance;
+}
+.mast .sub { color: var(--ink-2); font-size: 14px; margin: 0; max-width: 62ch; }
+.tag {
+  font-family: var(--f-display); font-size: 12px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--accent);
+  border: 1px solid currentColor; padding: 2px 8px;
+}
+
+/* ---------- layout ---------- */
+main {
+  display: grid; gap: 1px; background: var(--rule);
+  grid-template-columns: minmax(340px, 400px) 1fr;
+  /* fixed row height, otherwise the panel's content stretches the canvas
+     far past the fold and the 3D view ends up cropped */
+  height: calc(100vh - 88px); min-height: 620px;
+}
+main > * { min-height: 0; min-width: 0; }
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; height: auto; }
+  aside { max-height: none; }
+  #glwrap { height: 68vh; }
+}
+aside { background: var(--surface); padding: 20px 22px 32px; overflow-y: auto; }
+#glwrap { background: var(--viewport); position: relative; overflow: hidden; }
+#gl { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#gl:active { cursor: grabbing; }
+.nogl { padding: 40px; color: var(--ink-2); max-width: 50ch; }
+
+/* floating controls over the viewport */
+.hud {
+  position: absolute; left: 14px; bottom: 14px; display: flex; flex-wrap: wrap;
+  gap: 6px; background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--rule); padding: 8px 10px; backdrop-filter: blur(6px);
+}
+.hud label, .hud button {
+  font-family: var(--f-display); font-size: 12.5px; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--ink-2);
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  border: 1px solid transparent; padding: 3px 7px; background: none;
+}
+.hud button { border-color: var(--rule-strong); color: var(--ink); }
+.hud button:hover { border-color: var(--accent); color: var(--accent); }
+.hud input { accent-color: var(--accent); margin: 0; }
+.hud label:has(input:checked) { color: var(--ink); }
+.hint {
+  position: absolute; right: 14px; top: 14px; font-size: 12px; color: var(--muted);
+  font-family: var(--f-mono); text-align: right; pointer-events: none;
+}
+
+/* ---------- panel blocks ---------- */
+section + section { margin-top: 26px; }
+h2 {
+  font-family: var(--f-display); font-size: 12.5px; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--muted); margin: 0 0 10px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--rule);
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.verdict {
+  border: 1px solid var(--rule-strong); border-left: 3px solid var(--accent);
+  background: var(--surface-2); padding: 14px 16px;
+}
+.verdict .big {
+  font-family: var(--f-display); font-size: 46px; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+}
+.verdict p { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.verdict .flag {
+  margin-top: 10px; font-family: var(--f-mono); font-size: 12.5px;
+  color: var(--bad); display: inline-block;
+  border-top: 1px solid var(--rule); padding-top: 8px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  font-family: var(--f-display); font-weight: 500; font-size: 11.5px;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+  text-align: right; padding: 0 0 5px; border-bottom: 1px solid var(--rule);
+}
+th:first-child { text-align: left; }
+td { padding: 5px 0; border-bottom: 1px solid var(--rule); }
+td.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+td.strong { color: var(--ink); font-weight: 600; }
+tr.sep td { border-top: 1px solid var(--rule-strong); }
+.sw {
+  display: inline-block; width: 10px; height: 10px; margin-right: 7px;
+  vertical-align: -1px; border: 1px solid rgba(128,128,128,.4);
+}
+#camRows tr { cursor: pointer; }
+#camRows tr:hover td { background: var(--accent-soft); }
+
+dl { margin: 0; display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+dl > div {
+  background: var(--surface); display: flex; justify-content: space-between;
+  gap: 12px; padding: 7px 10px; font-size: 13px;
+}
+dl > div.wide { display: block; }
+dl > div.wide dd { margin-top: 2px; font-size: 12px; color: var(--ink-2); }
+dt { color: var(--ink-2); }
+dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- config tabs ---------- */
+#cfgTabs { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+#cfgTabs button {
+  background: var(--surface); border: 0; text-align: left; cursor: pointer;
+  padding: 9px 11px; display: grid; grid-template-columns: 1fr auto;
+  gap: 0 10px; align-items: baseline; color: var(--ink); font: inherit;
+  border-left: 3px solid transparent;
+}
+#cfgTabs button:hover { background: var(--surface-2); }
+#cfgTabs button[aria-selected="true"] {
+  border-left-color: var(--accent); background: var(--surface-2);
+}
+.ct-l { font-size: 13.5px; }
+.ct-h {
+  grid-column: 1; font-size: 11px; color: var(--muted);
+  font-family: var(--f-mono); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.ct-v {
+  grid-row: span 2; font-family: var(--f-display); font-size: 22px;
+  font-variant-numeric: tabular-nums; color: var(--ink-2); align-self: center;
+}
+#cfgTabs button[aria-selected="true"] .ct-v { color: var(--accent); }
+
+/* ---------- coverage curve ---------- */
+#curve svg { width: 100%; height: auto; display: block; overflow: visible; }
+#curve .grid { stroke: var(--rule); stroke-width: 1; }
+#curve .ax {
+  fill: var(--muted); font-family: var(--f-mono); font-size: 10px;
+}
+#curve .area { fill: var(--accent); opacity: .13; }
+#curve .ln { fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-linejoin: round; stroke-linecap: round; }
+#curve .mk { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 3; opacity: .6; }
+#curve .pt { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+#curve .dot { fill: var(--accent); opacity: 0; }
+#curve .dot:hover { opacity: 1; }
+#curve .lbl {
+  fill: var(--ink); font-family: var(--f-display); font-size: 12px;
+  letter-spacing: .04em;
+}
+.caption { font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; }
+
+footer.notes {
+  background: var(--surface); border-top: 1px solid var(--rule);
+  padding: 20px 24px 34px; color: var(--ink-2); font-size: 13.5px;
+}
+footer.notes .inner { max-width: 78ch; display: grid; gap: 10px; }
+footer.notes strong { color: var(--ink); font-weight: 600; }
+footer.notes code { font-family: var(--f-mono); font-size: 12.5px; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>

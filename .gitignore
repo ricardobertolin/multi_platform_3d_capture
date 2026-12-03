@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ------------------------------------------------- espcam/monitor: operação
+# Gerados em uso e específicos de cada instalação. A lista de endereços fica
+# em config.json, que muda de rede para rede: use config.example.json como
+# modelo. O monitor tem o seu próprio .gitignore com as mesmas regras.
+espcam/monitor/config.json
+espcam/monitor/capturas/
+espcam/monitor/relatorios/
+
+# ------------------------------------------- espcam/monitor: build e firmware
+# Os binários prontos em firmware/bin/ ESTÃO versionados, com o manifest.json,
+# porque são o que permite gravar uma placa sem Arduino IDE. O que fica fora é
+# o que o compilador e o gravador produzem em cada execução.
+espcam/monitor/firmware/build/
+espcam/monitor/firmware/logs/
+espcam/monitor/firmware/backups/
+*.elf
+
+# ------------------------------------------------ espcam/placement: pesados
+# Caches de viewshed (uns 96 MB) e GLB exportados (uns 121 MB). Tudo se
+# regenera a partir de grid.npz, que está versionado.
+*.pkl
+*.glb
+
+# ----------------------------------------- espcam/placement: intermediários
+# Mapas de cobertura, payload do visualizador e renders 3D. Saem de
+# place.py, fixed_layout.py, prep_web.py e render3d.py. Os planos
+# (plan_*.json) e as figuras em planta (coverage_*.png) ficam versionados,
+# porque são o resultado do estudo.
+espcam/placement/cov_*.npz
+espcam/placement/web_payload.json
+espcam/placement/view3d_*.png
+espcam/placement/viewsheds_*.pkl
+
+# ------------------------------------------------- rascunho e depuração
+espcam/placement/shot_*.png
+espcam/placement/test_*.png
+espcam/placement/cam_test.png
+espcam/placement/plan_debug.png
+
+# ------------------------------------------------------------- temporários
+*.tmp
+*.temp
+*.bak
+*.log
+*.orig
+*.rej
+~$*
+.~lock.*
+
+# -------------------------------------------------------- lixo do sistema
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
