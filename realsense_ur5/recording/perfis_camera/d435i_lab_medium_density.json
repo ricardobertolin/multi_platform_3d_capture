@@ -1,0 +1,23 @@
+{
+  "nome": "D435i lab, medium density (depth + cor Full HD)",
+  "descricao": "Perfil equivalente ao que foi ajustado na mao no RealSense Viewer em 2026-12-09: medium density, laser no maximo, IR desligado, RGB 1080p em 60 Hz de rede. A cor vai em yuyv, que e o formato nativo do sensor: grava 124 em vez de 187 MB/s e nao gasta CPU convertendo. Mesmo assim um clipe de 10 s com profundidade passa de 1,4 GB, conte o disco antes da campanha. O ROI de auto exposicao foi recortado para um enquadramento parado; se o brilho pular de uma parada para outra com o robo andando, desative roi_depth e deixe a auto exposicao usar a imagem inteira.",
+  "depth": {"ativo": true, "largura": 848, "altura": 480, "fps": 30},
+  "cor": {"ativo": true, "largura": 1920, "altura": 1080, "fps": 30, "formato": "yuyv"},
+  "infravermelho": {"ativo": false, "indice": 1, "largura": 848, "altura": 480, "fps": 30},
+  "imu": {"ativo": false, "accel_hz": 250, "gyro_hz": 200},
+  "opcoes_depth": {
+    "visual_preset": "medium_density",
+    "emissor": true,
+    "laser_power": 360.0,
+    "auto_exposure": true,
+    "exposicao_us": null
+  },
+  "opcoes_cor": {
+    "auto_exposure": true,
+    "exposicao_us": null,
+    "auto_white_balance": true,
+    "power_line_frequency": 2
+  },
+  "roi_depth": {"ativo": true, "min_x": 150, "max_x": 700, "min_y": 80, "max_y": 350},
+  "gravacao": {"descartar_s": 0.5, "duracao_s": 10.0}
+}

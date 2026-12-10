@@ -1,11 +1,22 @@
 # UR5 inspection with a wrist-mounted RealSense
 
-The application shows the RGB camera feed and moves through operator-taught
-joint poses. **Photos** mode waits for each pose to settle and saves a PNG.
-**Video** mode records a continuous MP4 during motion and stops. The robot
-visits the poses once; the generated dome plan includes a return to home, while
-manually taught plans return only if a home pose is included. Each run is saved under
-`sessions/inspecoes/`, with `meta.json` and measured joints at each stop.
+The application shows the camera feed and moves through operator-taught joint
+poses. At each stop it captures according to the selected mode:
+
+| Mode | What it writes | Notes |
+| --- | --- | --- |
+| **Photos** | one PNG per capture pose | color frame as shown in the preview |
+| **Clips (.db3 per stop)** | `pose_NNN/video.db3` per capture pose | raw streams of the camera profile, depth included |
+| **Video (continuous MP4)** | a single `video.mp4` | starts at the first pose and records through the motion as well |
+
+With **Recording by RealSense Viewer** checked, the application does not open
+the camera at all: it only moves the robot and records the time of each stop,
+so a continuous recording made in the Viewer can be cut afterwards.
+
+The robot visits the poses once; the generated dome plan includes a return to
+home, while manually taught plans return only if a home pose is included. Each
+run is saved under `sessions/inspecoes/`, with `meta.json` and the measured
+joints at each stop.
 
 ## Setup
 
@@ -18,6 +29,38 @@ manually taught plans return only if a home pose is included. Each run is saved 
    programs using the camera or real-time port 30003. The robot must be RUNNING.
 4. From `realsense_ur5/recording`, run `python inspecao_realsense.py`.
 
+## Camera profile
+
+A profile is a JSON file in `perfis_camera/` holding the whole camera
+configuration: which streams to open, at which resolution and rate, and which
+options to write to the sensors. It is the same set of settings one adjusts by
+hand in the RealSense Viewer. Two come with the repository:
+
+* `d435i_lab_medium_density.json`: depth 848x480 and color 1920x1080 at 30 fps,
+  medium density preset, laser at its maximum 360, infrared off, 60 Hz power
+  line frequency, auto exposure with a region of interest, color in `yuyv`.
+* `d435i_cor_vga.json`: a single color stream at 640x480, which is what the
+  application opened before profiles existed. Light, good for rehearsing a
+  trajectory.
+
+Pick one in the combobox and select **Edit profile...** to change any field.
+**Use this profile** applies the change in memory, **Save to file...** writes a
+new JSON that then appears in the combobox. Changing a profile reopens the
+camera. The profile in use, plus the values read back from the sensor after
+applying it, go into the `meta.json` of every run.
+
+Two ordering details are handled by the code and matter if you port the
+configuration elsewhere: `visual_preset` is written **before** the other depth
+options, because it overwrites them (laser power included), and the
+auto-exposure region of interest can only be written while the stream is
+already running.
+
+The region of interest is in pixels of the depth resolution and only means what
+you intended while the framing does not change. It was tuned here with the
+robot standing still. If brightness jumps from one stop to the next, turn
+`roi_depth` off and let auto exposure use the whole image, or set a fixed
+exposure for the lab lighting.
+
 ## Teach and run
 
 1. Use the pendant to move the robot to a safe initial pose. Check the IP and
@@ -28,12 +71,12 @@ manually taught plans return only if a home pose is included. Each run is saved 
    may differ from the manual movement. Review every segment and add intermediate
    poses as needed. The application does not check collisions or installation
    limits; validate the complete path at low speed before use.
-3. Choose **Photos** or **Video**, speed and settling time. Select **Start
-   capture** and confirm after checking the area. The default speed is 0.15
-   rad/s; the interface limits it to 0.2 rad/s.
-4. **Stop capture and motion** sends `stopj` and ends the sequence. This is a
-   network stop, not an emergency stop: use the physical stop in an emergency.
-   Closing the window during a run also requests a stop and waits for completion.
+3. Choose the mode, speed and settling time. Select **Start capture** and
+   confirm after checking the area. The default speed is 0.15 rad/s; the
+   interface limits it to 0.2 rad/s.
+4. **STOP ROBOT** sends `stopj` and ends the sequence. This is a network stop,
+   not an emergency stop: use the physical stop in an emergency. Closing the
+   window during a run also requests a stop and waits for completion.
 
 ## Dome plan
 
@@ -48,15 +91,15 @@ At each level the base moves from 0° to 360° (30° increments by default),
 capturing at 0° through 330° by default, then unwinds to
 0° before the next level. It then returns wrist 1, wrist 2 and the whole robot
 to home. Shoulder, elbow and wrist 3 retain their home joint positions. The plan
-has 48 photo positions with the default settings. If the base interval does
+has 48 capture positions with the default settings. If the base interval does
 not divide 360°, the final movement to 360° is shorter; 360° is not captured
 because it repeats 0°.
 Absolute J4 angles are used; J5 is offset from its recorded home angle.
 
 **Countdown before motion** defaults to 15 seconds and can be stopped. Video
-starts after reaching the first pose (home); photos start at the first marked
-photo pose. For a loaded or manually taught plan, video starts after its first
-pose, which is not necessarily home. The red **STOP ROBOT** button sends a
+starts after reaching the first pose (home); photos and clips start at the first
+marked capture pose. For a loaded or manually taught plan, video starts after its
+first pose, which is not necessarily home. The red **STOP ROBOT** button sends a
 network stop even when a capture is not running. It cannot guarantee immediate
 stopping and is not a substitute for the physical emergency stop.
 
@@ -66,16 +109,76 @@ the camera's orientation, and cable clearance during rotation and unwinding.
 Software checks only the broad joint bounds; it does not detect collisions or
 check the camera/support geometry. Run a supervised low-speed trial first.
 
-The program does not minimize arm extension or
-calculate actual 360° coverage, collisions, field of view or blind spots. Coverage
-depends on the taught poses, camera orientation and field of view, robot reach,
-lighting and obstacles. Review the images and add overlapping views. The region
-under the base may not be visible. The RGB camera captures 2D images; no depth
-data or 3D map is generated. MP4 uses a nominal 30 fps; dropped frames can
-change apparent duration. Stop records in `meta.json` are annotations, not
-frame-accurate synchronization. Controller error details may be in Portuguese
-because they come from the existing `ur5_comum.py`.
+## Clips per stop
+
+Each capture pose gets its own folder with `video.db3` and a `meta.json`. The
+clip lasts **settle + length** seconds, both set in the profile. The settle
+seconds at the beginning of the file are part of the recording and are meant to
+be dropped offline: they cover the exposure converging and the last of the
+mechanical settling after the arm stops. `meta.json` records the settle value
+along with the arrival, capture start and capture end times of every stop, in
+both `monotonic` and wall clock.
+
+The recording is raw. librealsense writes the frames as the device delivers
+them, with no compression, so the profile's data rate is also the disk rate.
+The lab profile is about 149 MB/s, which is roughly 1.5 GB for a 10 second clip
+and over 70 GB for the 48 poses of the default dome. The confirmation dialog
+shows the estimate against the free space on the disk before anything moves.
+A static scene at a stop does not need 300 frames: shorter clips, a lower color
+resolution or a lower frame rate all cut this down a lot.
+
+From version 2.57 the SDK records **rosbag2**, in `.db3`. It refuses `.bag`,
+which older examples and documentation still use.
+
+Post-processing is **not** in the file. The spatial, temporal and hole filling
+filters, and the alignment between color and depth, are decisions made when
+reading the recording, not when writing it, both here and in the Viewer. Do
+them offline on the `.db3`. One consequence is welcome: there is no temporal
+filter mixing the previous stop into the current one, which would otherwise
+require discarding frames after every movement.
+
+## Recording with the RealSense Viewer in parallel
+
+The camera serves one process at a time. Checking **Recording by RealSense
+Viewer** therefore does more than skip the writing: the application opens no
+pipeline at all, so there is no preview and no check that the camera is still
+alive during the run. The capture mode and the profile are disabled, and the
+session's `meta.json` has `gravacao_externa: true` with no camera profile.
+
+What the application still provides is the stop times, which is what you need
+to cut a continuous recording into poses: `chegada` (the arm settled at the
+pose), `captura` and `fim` for every capture pose, each with a wall clock
+timestamp, next to the measured joints and TCP.
+
+Those wall clock times come from the PC, while the frames in the Viewer
+recording carry camera timestamps. To tie the two clocks together properly, use
+the LED pulse method already in this folder: `achar_led.py` and
+`verificar_sync.py`.
+
+## Limitations and first run
+
+Opening the camera pipeline blocks the whole window while it happens, including
+the **STOP ROBOT** button, because `pipeline.start()` does not release the
+Python interpreter. With a healthy camera this is short. With the camera
+missing, or held by another program such as the Viewer, each attempt takes about
+15 seconds, and the window stays frozen for that long. Clip mode reopens the
+pipeline twice per capture pose, and the application waits for the preview to
+come back before commanding the next movement, so both reopenings happen with
+the robot standing still.
+
+The program does not minimize arm extension or calculate actual 360° coverage,
+collisions, field of view or blind spots. Coverage depends on the taught poses,
+camera orientation and field of view, robot reach, lighting and obstacles.
+Review the images and add overlapping views. The region under the base may not
+be visible. Photos and MP4 are 2D images; no 3D map is generated. The clips do
+contain depth, but turning them into a reconstruction is work for other tools.
+MP4 uses the profile's nominal frame rate; dropped frames can change apparent
+duration. Stop records in `meta.json` are annotations, not frame-accurate
+synchronization. Controller error details may be in Portuguese because they
+come from the existing `ur5_comum.py`.
 
 Motion, field of view and recording cannot be validated without the robot and
-camera connected. First run a supervised test with a few poses at low speed,
-and check the resulting images and video.
+camera connected. The profile, clip and external-recording logic in this folder
+was exercised with a simulated camera and robot, not with hardware. First run a
+supervised test with a few poses at low speed, with a short clip length, and
+check the resulting files.

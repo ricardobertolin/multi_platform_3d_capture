@@ -1,0 +1,23 @@
+{
+  "nome": "D435i so cor 640x480 (comportamento antigo do app)",
+  "descricao": "Reproduz o que o inspecao_realsense.py abria antes de existirem perfis: um unico stream de cor em 640x480 a 30 fps, sem profundidade. Leve, bom para ensaiar trajetoria e enquadramento sem gerar dado grande.",
+  "depth": {"ativo": false, "largura": 848, "altura": 480, "fps": 30},
+  "cor": {"ativo": true, "largura": 640, "altura": 480, "fps": 30, "formato": "bgr8"},
+  "infravermelho": {"ativo": false, "indice": 1, "largura": 848, "altura": 480, "fps": 30},
+  "imu": {"ativo": false, "accel_hz": 250, "gyro_hz": 200},
+  "opcoes_depth": {
+    "visual_preset": "default",
+    "emissor": true,
+    "laser_power": 150.0,
+    "auto_exposure": true,
+    "exposicao_us": null
+  },
+  "opcoes_cor": {
+    "auto_exposure": true,
+    "exposicao_us": null,
+    "auto_white_balance": true,
+    "power_line_frequency": 2
+  },
+  "roi_depth": {"ativo": false, "min_x": 0, "max_x": 0, "min_y": 0, "max_y": 0},
+  "gravacao": {"descartar_s": 0.5, "duracao_s": 10.0}
+}
