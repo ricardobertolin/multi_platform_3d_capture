@@ -5,7 +5,7 @@ poses. At each stop it captures according to the selected mode:
 
 | Mode | What it writes | Notes |
 | --- | --- | --- |
-| **Photos** | one PNG per capture pose | color frame as shown in the preview |
+| **Photos** | `foto_NNN.png` per capture pose, plus `depth_NNN.png` when the profile has depth | depth is 16-bit, aligned pixel by pixel to the color photo; multiply by `depth_scale` (in `meta.json`, 0.001 = millimetres) for metres; color intrinsics also in `meta.json` |
 | **Clips (.db3 per stop)** | `pose_NNN/video.db3` per capture pose | raw streams of the camera profile, depth included |
 | **Video (continuous MP4)** | a single `video.mp4` | starts at the first pose and records through the motion as well |
 
@@ -28,6 +28,20 @@ joints at each stop.
 3. Connect the D435i over USB 3 and the robot over Ethernet. Close other
    programs using the camera or real-time port 30003. The robot must be RUNNING.
 4. From `realsense_ur5/recording`, run `python inspecao_realsense.py`.
+
+## Without robot
+
+**Run without robot** is checked by default. All robot controls (IP, speed,
+poses, dome, Start capture) are disabled and nothing is sent to the UR5. Position
+the camera by hand and select **Capture now**:
+
+* **Photos**: one PNG per press.
+* **Clips**: one `pose_NNN/video.db3` per press (settle + length from the profile).
+* **Video**: first press starts `video.mp4`, the same button (**Stop video**) ends it.
+
+Captures go to `sessions/inspecoes/<timestamp>_manual/`, with a `meta.json`
+that has `sem_robo: true` and records the profile used for every capture. **New
+session** starts a new folder. Uncheck the box to use the robot again.
 
 ## Camera profile
 

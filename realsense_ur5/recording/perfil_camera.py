@@ -374,7 +374,9 @@ def aplicar_roi(dispositivo, perfil):
     if not roi_perfil["ativo"]:
         return None
     try:
-        sensor = rs.roi_sensor(dispositivo.first_depth_sensor())
+        # rs.roi_sensor(first_depth_sensor()) devolve um ponteiro nulo no
+        # pyrealsense2 2.58; first_roi_sensor() e o caminho que funciona.
+        sensor = dispositivo.first_roi_sensor()
         roi = rs.region_of_interest()
         roi.min_x, roi.max_x = roi_perfil["min_x"], roi_perfil["max_x"]
         roi.min_y, roi.max_y = roi_perfil["min_y"], roi_perfil["max_y"]
